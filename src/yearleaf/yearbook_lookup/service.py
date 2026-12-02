@@ -1,6 +1,7 @@
 from .contracts import SearchTerms
 from .rewrite import expand, extract_focus, signed_terms
 from ..primitives import Problem, key
+from ..scope import scope_of, scope_signature
 
 FOLLOW_UP = {'','呢','那这个呢','还有呢','同前','同一项','what about it'}
 
@@ -26,4 +27,6 @@ def prepare(frame, edition, previous=None):
     lang = key(suggested.get('locale','any'),'locale')
     rewritten, cost = expand(masked,edition.aliases,lang,frame.at)
     yes,no = signed_terms(rewritten)
-    return SearchTerms(edition.number,edition.stamp,query,rewritten,yes,no,cost,carried,suggested)
+    signature = scope_signature(edition.rows,scope_of(suggested))
+    return SearchTerms(edition.number,edition.stamp,query,rewritten,yes,no,cost,carried,suggested,
+                       signature)

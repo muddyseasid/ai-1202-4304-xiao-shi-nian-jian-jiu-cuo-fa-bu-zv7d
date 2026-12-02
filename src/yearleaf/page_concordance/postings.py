@@ -16,6 +16,7 @@ def fragments(value):
     for word in UNIT.findall(searchable(value)):
         bits.append(word)
         if all('\u3400' <= ch <= '\u9fff' for ch in word):
+            bits.extend(word[i:i+1] for i in range(len(word)))
             bits.extend(word[i:i+2] for i in range(len(word) - 1))
     return bits
 
@@ -83,11 +84,12 @@ class Postings:
 
     def secondary(self, terms, eligible):
         wanted = set(terms)
+        wanted_parts = {part for term in wanted for part in fragments(term)}
         matches = {}
         for handle in eligible:
             profile = self.documents[handle]
-            members = frozenset(part for tag in self.tags[handle] for part in UNIT.findall(tag))
-            alias = wanted & members
+            members = frozenset(part for tag in self.tags[handle] for part in fragments(tag))
+            alias = wanted_parts & members
             direct = sum(unit == profile['group'] or unit == handle for unit in wanted)
             if alias or direct:
                 coverage = len(alias)/max(1,len(members))
